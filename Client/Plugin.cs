@@ -6,7 +6,7 @@ using EFT;
 
 namespace SeasonalCharacters.Client;
 
-[BepInPlugin("com.seasonalcharacters.client", "Seasonal Characters", "0.3.0")]
+[BepInPlugin("com.seasonalcharacters.client", "Seasonal Characters", "0.3.12")]
 public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger { get; private set; } = null!;
@@ -18,14 +18,23 @@ public sealed class Plugin : BasePlugin
         var creation = new ProfileCreationPatch();
         var backend = new BackendSessionPatch();
         var selection = new CharacterSelectionPatch();
+        var raid = new SeasonalRaidMatchingPatch();
+        var board = new WebsiteBoardPatch();
+        var pendingBoard = new WebsiteBoardPendingPatch();
         try
         {
             creation.Enable();
             backend.Enable();
             selection.Enable();
+            raid.Enable();
+            board.Enable();
+            pendingBoard.Enable();
         }
         catch
         {
+            pendingBoard.Disable();
+            board.Disable();
+            raid.Disable();
             selection.Disable();
             backend.Disable();
             creation.Disable();
@@ -143,7 +152,18 @@ internal static class SeasonalSession
         }
     }
 
+    internal static Task<WebsiteStandings?> GetStandingsAsync(string sessionId, CancellationToken cancellationToken)
+    {
+        return SendAsync<WebsiteStandings>("standings", sessionId, new { }, cancellationToken);
+    }
+
     private static T? Post<T>(string action, string sessionId, object body)
+    {
+        return SendAsync<T>(action, sessionId, body, CancellationToken.None).GetAwaiter().GetResult();
+    }
+
+    private static async Task<T?> SendAsync<T>(string action, string sessionId, object body,
+        CancellationToken cancellationToken)
     {
         if (_server == null)
         {
@@ -155,9 +175,9 @@ internal static class SeasonalSession
         request.Headers.Add("Cookie", "PHPSESSID=" + sessionId);
         request.Content = JsonContent.Create(body);
 
-        using var response = Http.SendAsync(request).GetAwaiter().GetResult();
+        using var response = await Http.SendAsync(request, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        return response.Content.ReadFromJsonAsync<T>().GetAwaiter().GetResult();
+        return await response.Content.ReadFromJsonAsync<T>(cancellationToken).ConfigureAwait(false);
     }
 
     private static bool IsSessionId(string? id)

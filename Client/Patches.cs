@@ -105,3 +105,32 @@ internal sealed class ProfileCreationPatch : ModulePatch
         return false;
     }
 }
+
+internal sealed class SeasonalRaidMatchingPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.DeclaredMethod(typeof(TarkovApplication), nameof(TarkovApplication.NetworkGameMatching),
+            [typeof(string), typeof(EMatchingType), typeof(Il2CppSystem.Threading.CancellationToken)]);
+    }
+
+    [PatchPrefix]
+    private static bool Prefix(TarkovApplication __instance, EMatchingType __1,
+        Il2CppSystem.Threading.CancellationToken __2, ref NativeTask __result)
+    {
+        string? seasonalId = SeasonalSession.GetSessionId(EGameMode.PvpSeason);
+        if (__1 != EMatchingType.Single || seasonalId == null
+            || __instance.Session?.GetPhpSessionId() != seasonalId)
+        {
+            return true;
+        }
+
+        var settings = __instance.CurrentRaidSettings;
+        settings.RaidMode = ERaidMode.Local;
+        settings.IsPveOffline = true;
+
+        Plugin.Logger.LogInfo("Starting solo Seasonal raid through local matching.");
+        __result = __instance.LocalGameMatching(settings.TimeAndWeatherSettings, false, __2);
+        return false;
+    }
+}
