@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.3.1</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SptRoot Condition="'$(SptRoot)' == ''">$(SPT50_DIR)</SptRoot>
+    <RuntimeDir>$(SptRoot)\SPT_Runtime</RuntimeDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="SPTarkov.Server.Core" HintPath="$(RuntimeDir)\SPTarkov.Server.Core.dll" Private="false" />
+    <Reference Include="SPTarkov.DI" HintPath="$(RuntimeDir)\SPTarkov.DI.dll" Private="false" />
+    <Reference Include="SPTarkov.Common" HintPath="$(RuntimeDir)\SPTarkov.Common.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(RuntimeDir)\0Harmony.dll" Private="false" />
+    <Reference Include="SemanticVersioning" HintPath="$(RuntimeDir)\SemanticVersioning.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckServerRoot" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(SptRoot)' == '' Or !Exists('$(RuntimeDir)\SPTarkov.Server.Core.dll')"
+           Text="Set SptRoot or SPT50_DIR to the SPT installation containing SPT_Runtime." />
+  </Target>
+</Project>
+

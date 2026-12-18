@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.3.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TarkovDir Condition="'$(TarkovDir)' == ''">C:\SPT5-0-BE</TarkovDir>
+    <BepInEx>$(TarkovDir)\BepInEx</BepInEx>
+    <Interop>$(BepInEx)\interop</Interop>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInEx)\core\BepInEx.Core.dll;$(BepInEx)\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInEx)\core\0Harmony.dll;$(BepInEx)\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInEx)\plugins\sptushonka\SPTushonka.Reflection.dll" Private="false" />
+    <Reference Include="$(Interop)\Comfort.dll;$(Interop)\Sirenix.Serialization.dll;$(Interop)\Assembly-CSharp.dll;$(Interop)\Il2Cppmscorlib.dll;$(Interop)\Il2CppSystem.Core.dll" Private="false" />
+    <Reference Include="$(Interop)\UnityEngine.CoreModule.dll;$(Interop)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(Interop)\UnityEngine.UIModule.dll;$(Interop)\Unity.TextMeshPro.dll" Private="false" />
+  </ItemGroup>
+</Project>
+
