@@ -16,7 +16,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Seasonal Characters";
     public string Author { get; init; } = "Sebastian";
     public string License { get; init; } = "UNLICENSED";
-    public SemVersion Version { get; init; } = new("0.3.1");
+    public SemVersion Version { get; init; } = new("0.3.11");
     public SemRange SptVersion { get; init; } = new("~5.0.0");
 
     public List<string>? Contributors { get; init; }
